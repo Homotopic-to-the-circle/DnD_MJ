@@ -248,7 +248,9 @@ ul.plain li{padding:5px 0;border-bottom:1px solid var(--line);min-height:40px;di
 .don-l{display:flex;gap:8px;align-items:center;justify-content:space-between}.don-l input{flex:1;min-width:0}.don-aide{margin:0 10px 4px auto;font-family:var(--body);font-size:var(--t-xs,.8rem);letter-spacing:0;color:var(--muted);font-style:italic;font-variant:normal;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .objet.choix{width:100%;height:auto;text-align:left;background:transparent;border:none;border-bottom:1px solid var(--line);border-radius:0;font:inherit;color:var(--fg);cursor:pointer;padding:5px 6px}
 .objet.choix.on{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--fg);border-left:3px solid var(--accent)}
-.obj-mj{align-self:center;min-width:0}.conf-x{height:auto;min-height:32px;padding:0 8px;font-size:var(--t-xs,.8rem);white-space:nowrap}
+.obj-mj{align-self:center;min-width:0}
+main.invite{max-width:720px;margin:0 auto}.inv-car{display:flex;justify-content:space-between;gap:6px;margin:4px 0 6px}.inv-car>span{display:flex;flex-direction:column;align-items:center;flex:1}.inv-car b{font-size:1.15rem}
+.inv-aide{font-size:.85rem;margin:2px 0 6px}.inv-txt{font-size:.9rem}.conf-x{height:auto;min-height:32px;padding:0 8px;font-size:var(--t-xs,.8rem);white-space:nowrap}
 .qte b{min-width:2.2ch;text-align:center;font-variant-numeric:tabular-nums lining-nums}
 .obj-ed{display:grid;grid-template-columns:3.4rem 1fr auto;gap:6px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
 .obj-ed input{padding:4px 6px}
@@ -473,6 +475,16 @@ select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(
 .part .nom a{color:inherit}
 .part .note{font-size:var(--t-sm,.92rem);font-style:italic;color:var(--muted);line-height:1.25}
 .part .chips{gap:4px}
+.inv-fen{position:fixed;inset:0;z-index:55;background:color-mix(in srgb,var(--fg) 45%,transparent);display:flex;align-items:center;justify-content:center;padding:12px}
+.inv-carte{background:var(--card);border:1px solid var(--line);border-radius:10px;width:100%;max-width:720px;max-height:94vh;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(var(--ombre),.35)}
+.inv-barre,.inv-pied{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px}.inv-barre{border-bottom:1px solid var(--line)}.inv-barre b{font-family:var(--disp);color:var(--accent);font-size:1.1rem}
+.inv-pied{border-top:1px solid var(--line);justify-content:flex-end}.inv-corps{overflow:auto;padding:8px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.inv-lab{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:6px}.inv-chips{display:flex;flex-wrap:wrap;gap:5px}.inv-chips.petit .btn-s{font-size:.82rem;height:28px;padding:0 8px}
+.inv-g2,.inv-g4,.inv-g6{display:grid;gap:6px}.inv-g2{grid-template-columns:1fr 1fr}.inv-g4{grid-template-columns:repeat(4,1fr)}.inv-g6{grid-template-columns:repeat(6,1fr)}
+.inv-g4 label,.inv-g6 label{display:flex;flex-direction:column;font-size:.78rem;color:var(--muted);gap:2px}.inv-g4 input,.inv-g6 input{width:100%;min-width:0;font-size:1rem;color:var(--fg)}.inv-corps>.lien-s{align-self:flex-start;margin:2px 0 10px!important}
+.inv-att{display:flex;gap:5px;align-items:center}.inv-att input{flex:1;min-width:0}.inv-cap{display:flex;flex-direction:column;gap:4px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.inv-sort{font-size:.82rem;border:1px solid var(--line);border-radius:12px;padding:2px 8px}
+@media (max-width:560px){.inv-g4{grid-template-columns:1fr 1fr}.inv-g6{grid-template-columns:repeat(3,1fr)}.inv-att{flex-wrap:wrap}.inv-att input:first-child{flex-basis:100%}}
 .jd{display:flex;flex-direction:column;gap:4px;width:100%}.jd-l{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--t-sm,.92rem);min-height:26px}
 .jd-code{letter-spacing:.05em}.jd-pres{flex:none;height:26px;min-height:0;padding:0 10px;font-size:var(--t-xs,.8rem)}
 .jd-sac{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;height:auto;min-height:0;margin:0;padding:2px 0;border:none;border-radius:0;background:transparent;font:inherit;font-size:var(--t-sm,.92rem);font-weight:400;color:var(--muted);text-align:left;cursor:pointer}.jd-sac:hover,.jd-sac[aria-expanded=true]{color:var(--fg)}
@@ -597,12 +609,13 @@ function rendu(){
   const corps={objets:ongObjets,envois:ongEnvois,rencontres:ongRencontres,archives:()=>ui.lecture&&lect&&lect.id===ui.lecture?ongArchives():'<h2 style="margin-bottom:-6px">Journal</h2>'+ongJournal()+ongArchives(),campagne:ongCampagne,pnj:ongPnj,lieux:ongLieux}[ong]||ongRencontres;
   const defil=c=>c.querySelector(':scope>.defile')||c;
   const hauts=[...document.querySelectorAll('.mj-bureau>*')].map(c=>defil(c).scrollTop),gauches=[...document.querySelectorAll('.mj-bureau>*')].map(c=>defil(c).scrollLeft);
-  const pageX=scrollX,pageY=scrollY;
+  const pageX=scrollX,pageY=scrollY,invH=(document.querySelector('.inv-corps')||{}).scrollTop||0;
   app.innerHTML=`<header class="top"><div class="row"><div class="titre"><h1>${esc(etat.campagne.nom)}</h1></div>
     <button data-a="edit" class="icone ${ui.edit?'on':''}" aria-pressed="${ui.edit}" aria-label="${ui.edit?'Terminer':'Modifier'}">${ui.edit
       ?'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
       :'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>'}</button></div>
     ${g?'':`<nav class="tabs">${tabs}</nav>`}</header>${g?`<div class="mj-bureau"><main><nav class="tabs">${tabs}</nav><div class="defile">${corps()}</div></main><aside class="pnj-col" aria-label="${({rencontres:'Rencontres',lieux:'Lieux',journal:'Journal'})[col2()]}">${col2Html()}</aside><aside class="table-j" aria-label="Joueurs à la table">${tableJ()}</aside></div>`:`<main class="${anim}">${corps()}</main>`}`;
+  if(ui.invF){app.insertAdjacentHTML('beforeend',invFen());const c=document.querySelector('.inv-corps');if(c)c.scrollTop=invH}
   lecteurAttacher();
   if(!g&&ui.lecture&&!anim)window.scrollTo(pageX,pageY);
   anim='';document.querySelectorAll('.mj-bureau>*').forEach((c,i)=>{const z=(i===0&&gaucheHaut)||(i===1&&col2Haut);defil(c).scrollTop=z?0:(hauts[i]||0);defil(c).scrollLeft=z?0:(gauches[i]||0)});col2Haut=false;gaucheHaut=false;
@@ -628,18 +641,109 @@ function tableJ(){
   return `<h2>À la table</h2>${tri.map(carte).join('')||'<p class="muted">Aucun joueur.</p>'}
     ${nouveauCode?`<p class="muted">Code créé : clique sur le joueur pour le voir et l’envoyer. Il l’entre dans son app, écran d’accueil, « Retrouver un personnage ».</p>`:''}
     <div class="row code-row"><input id="jnom" placeholder="Nouveau joueur"><button data-a="ajoutJ">Ajouter</button></div>
+    <button class="lien-s" data-a="ivtNouveau">+ Personnage invité (joueur d’un soir)</button>
     <h2 style="margin-top:14px">Campagne</h2>
     ${ui.edit?`<div class="row code-row"><input id="cnom" value="${esc(etat.campagne.nom)}" aria-label="Nom de la campagne"><button data-a="renommer">Renommer</button></div>`:''}
     <div class="liens"><button data-a="exporter">Télécharger l’export</button><button data-a="majApp">Mettre à jour l’application</button>
       ${ui.confSortir?`<span>Oublier le code MJ sur cet appareil ? <button data-a="sortirOui">Oui</button> · <button data-a="confNon">Non</button></span>`:`<button data-a="sortir">Se déconnecter</button>`}
       <span class="muted">Version du ${esc(VERSION)}</span></div>`;
 }
+/* ---------- Personnages invités (joueur d'un soir) : fiche simple faite avec le joueur ----------
+   Un modèle remplit tout (niveau 3, maîtrise +2), on personnalise, l'app du joueur montre un seul écran.
+   La fiche part dans joueur.versions (invite:true) ; le formulaire brut est gardé dans data.form pour la rouvrir. */
+const INV_CAR=['FOR','DEX','CON','INT','SAG','CHA'];
+const INV_SKI=[[0,'Acrobaties','DEX'],[1,'Dressage','SAG'],[2,'Arcanes','INT'],[3,'Athlétisme','FOR'],[4,'Intimidation','CHA'],[5,'Histoire','INT'],[6,'Intuition','SAG'],[7,'Persuasion','CHA'],[8,'Investigation','INT'],[9,'Médecine','SAG'],[10,'Nature','INT'],[11,'Perception','SAG'],[12,'Représentation','CHA'],[13,'Tromperie','CHA'],[14,'Religion','INT'],[15,'Discrétion','DEX'],[16,'Escamotage','DEX'],[17,'Survie','SAG']];
+const INV_MOD={
+ combattant:{label:'Combattant',concept:'Soldat solide, épée et bouclier',pv:28,ca:18,vit:'9 m',mods:{FOR:3,DEX:1,CON:2,INT:0,SAG:1,CHA:-1},js:['FOR','CON'],comp:['Athlétisme','Intimidation','Perception'],
+  armes:[{nom:'Épée longue',att:'+5',deg:'1d8+3 tranchant',note:'Sape'},{nom:'Javeline',att:'+5',deg:'1d6+3 perforant',note:'lancée : 9 m / 36 m'}],
+  capa:[{nom:'Second souffle',max:2,recup:'court',court:1,texte:'Action bonus : regagne 1d10+3 PV.'},{nom:'Fougue',max:1,recup:'court',texte:'Une fois : une action en plus à ton tour.'},{nom:'Critique amélioré',texte:'Coup critique sur 19 ou 20.'}],
+  equip:'Cotte de mailles, Bouclier, Épée longue, Javeline (4), Sac d’explorateur',po:10},
+ brute:{label:'Brute',concept:'Colosse qui frappe d’abord',pv:35,ca:14,vit:'9 m',mods:{FOR:3,DEX:2,CON:2,INT:-1,SAG:0,CHA:0},js:['FOR','CON'],comp:['Athlétisme','Intimidation','Survie'],
+  armes:[{nom:'Hache à deux mains',att:'+5',deg:'1d12+3 tranchant',note:'Enchaînement'},{nom:'Hachette',att:'+5',deg:'1d6+3 tranchant',note:'lancée : 6 m / 18 m'}],
+  capa:[{nom:'Rage',max:3,recup:'long',texte:'Action bonus, 10 min : +2 aux dégâts au corps à corps, résistance aux dégâts contondants, perforants et tranchants, avantage aux tests de Force.'},{nom:'Attaque téméraire',texte:'Avantage à tes attaques de Force ce tour ; on a l’avantage contre toi jusqu’à ton prochain tour.'},{nom:'Défense sans armure',texte:'CA = 10 + DEX + CON (déjà comptée).'}],
+  equip:'Hache à deux mains, Hachette (4), Sac d’explorateur',po:10},
+ archer:{label:'Archer',concept:'Chasseur à l’œil sûr',pv:25,ca:15,vit:'9 m',mods:{FOR:0,DEX:3,CON:1,INT:0,SAG:2,CHA:-1},js:['FOR','DEX'],comp:['Discrétion','Nature','Perception','Survie'],
+  armes:[{nom:'Arc long',att:'+7',deg:'1d8+3 perforant',note:'45 m / 180 m'},{nom:'Épée courte',att:'+5',deg:'1d6+3 perforant',note:''}],
+  capa:[{nom:'Second souffle',max:2,recup:'court',court:1,texte:'Action bonus : regagne 1d10+3 PV.'},{nom:'Archerie',texte:'+2 aux attaques à distance (déjà compté).'}],
+  equip:'Armure de cuir clouté, Arc long, Flèches (20), Épée courte, Sac d’explorateur',po:10},
+ roublard:{label:'Roublard',concept:'Lame dans l’ombre, toujours un coup d’avance',pv:21,ca:14,vit:'9 m',mods:{FOR:-1,DEX:3,CON:1,INT:1,SAG:1,CHA:2},js:['DEX','INT'],comp:['Acrobaties','Discrétion','Escamotage','Perception','Tromperie','Investigation'],
+  armes:[{nom:'Rapière',att:'+5',deg:'1d8+3 perforant',note:'Attaque sournoise +2d6'},{nom:'Arc court',att:'+5',deg:'1d6+3 perforant',note:'24 m / 96 m'}],
+  capa:[{nom:'Attaque sournoise',texte:'Une fois par tour : +2d6 dégâts si tu as l’avantage, ou si un allié est à côté de la cible.'},{nom:'Ruse',texte:'Action bonus : Foncer, Se désengager ou Se cacher.'}],
+  equip:'Armure de cuir, Rapière, Arc court, Flèches (20), Outils de voleur, Sac de cambrioleur',po:15},
+ clerc:{label:'Clerc',concept:'Fidèle qui soigne et protège',pv:24,ca:18,vit:'9 m',mods:{FOR:1,DEX:0,CON:2,INT:0,SAG:3,CHA:1},js:['SAG','CHA'],comp:['Médecine','Intuition','Religion','Persuasion'],
+  armes:[{nom:'Masse d’armes',att:'+3',deg:'1d6+1 contondant',note:'Sape'},{nom:'Flamme sacrée (sort)',att:'JS DEX 13',deg:'1d8 radiant',note:'18 m'}],
+  capa:[{nom:'Conduit divin',max:2,recup:'court',court:1,texte:'Action : soigne 1d8+3 PV à 9 m, ou inflige 1d8+3 dégâts radiants (JS CON). Ou chasse les morts-vivants.'}],
+  equip:'Cotte de mailles, Bouclier, Masse d’armes, Symbole sacré, Sac d’ecclésiastique',po:10,
+  sorts:{slots:[4,2],l:[[0,'Flamme sacrée','Action','18 m'],[0,'Thaumaturgie','Action','9 m'],[0,'Assistance','Action','Contact',1],[1,'Soins','Action','Contact'],[1,'Mot de guérison','Bonus','18 m'],[1,'Bénédiction','Action','9 m',1],[1,'Bouclier de la foi','Bonus','18 m',1],[1,'Injonction','Action','18 m'],[2,'Aide','Action','9 m'],[2,'Arme spirituelle','Bonus','18 m']]}}
+};
+const invSigne=n=>(n>=0?'+':'')+n,invSlug=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,'-').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function invForm(k,base){const m=INV_MOD[k];return{modele:k,nomJ:base&&base.nomJ||'',nom:base&&base.nom||'',concept:m.concept,pv:m.pv,ca:m.ca,vit:m.vit,mods:{...m.mods},js:[...m.js],comp:[...m.comp],
+  armes:m.armes.map(a=>({...a})),capa:m.capa.map(c=>({...c})),equip:m.equip,po:m.po,sorts:m.sorts?{slots:[...m.sorts.slots],l:m.sorts.l.map(x=>[...x])}:null}}
+/* fiche au format de l'app des joueurs (comme un export AideDD, en plus simple) */
+function invFiche(f){const M=c=>num(f.mods[c]),pb=2,maitre=new Set(f.comp);
+  const ski=INV_SKI.map(([id,nom,c])=>({m:maitre.has(nom),id,nom,val:invSigne(M(c)+(maitre.has(nom)?pb:0))}));
+  const perc=ski.find(s=>s.nom==='Perception');
+  const sorts=f.sorts?f.sorts.l.map(([niv,nom,inc,portee,C])=>({C:!!C,M:false,R:false,inc:inc||'Action',niv:+niv,nom,url:'https://www.aidedd.org/spell/fr/'+invSlug(nom),note:'',portee:portee||''})):[];
+  return{v:1,invite:true,modele:f.modele,form:f,
+    id:{nom:f.nom.trim()||'Sans nom',classe:INV_MOD[f.modele].label,sousClasse:'',espece:'',historique:'',niveau:'3',alignement:'',xp:'0',taille:'',concept:f.concept||''},
+    car:INV_CAR.map(c=>({n:c,mod:invSigne(M(c)),val:10+2*M(c),jds:invSigne(M(c)+(f.js.includes(c)?pb:0)),jdsM:f.js.includes(c)})),
+    ski,capa:f.capa.filter(c=>c.nom.trim()).map(c=>({nom:c.max>0?`${c.nom.trim()} (${num(c.max)}/Repos ${c.recup==='court'?'court':'long'})`:c.nom.trim(),texte:c.texte||'',recup:c.max>0?c.recup:'',court:c.recup==='court'&&num(c.court)?num(c.court):undefined})),
+    dons:[],traits:[],harmo:[],sorts,
+    armes:f.armes.filter(a=>a.nom.trim()).map(a=>({nom:a.nom.trim(),att:a.att||'',deg:a.deg||'',note:a.note||''})),
+    magie:f.sorts?{dd:String(8+pb+M('SAG')),att:invSigne(pb+M('SAG')),mod:invSigne(M('SAG')),carac:'Sagesse',slots:[String(f.sorts.slots[0]||''),String(f.sorts.slots[1]||''),'','','','','','','']}:{dd:'',att:'',mod:'',carac:'',slots:['','','','','','','','','']},
+    combat:{ca:String(f.ca),dv:'',init:invSigne(M('DEX')),pvMax:String(f.pv),vitesse:f.vit||'9 m',maitrise:'+2',percPassive:String(10+num(perc.val))},
+    pieces:{pc:'0',pa:'0',pe:'0',po:String(num(f.po)),pp:'0'},maitrises:{armes:'',outils:'',armures:{},langues:'Commun'},equipement:f.equip||'',histoire:''}}
+function invFen(){const f=ui.invF;if(!f)return '';const m=INV_MOD[f.modele],ch=(on,a,extra,l)=>`<button class="btn-s${on?' on':''}" data-a="${a}" ${extra} aria-pressed="${!!on}">${l}</button>`;
+  const inp=(k,ph,w,lab)=>`<input data-if="${k}" value="${esc(k.split('.').reduce((o,x)=>o==null?'':o[x],f)??'')}" placeholder="${ph}" aria-label="${lab||ph}"${w?` style="width:${w}"`:''}>`;
+  return `<div class="inv-fen" role="dialog" aria-label="Personnage invité"><div class="inv-carte">
+    <div class="inv-barre"><b>${f.id?'Modifier l’invité':'Nouveau personnage invité'}</b><button data-a="ivtFerme" aria-label="Fermer">✕</button></div>
+    <div class="inv-corps">
+      <div class="inv-lab">Modèle de départ</div><div class="inv-chips">${Object.entries(INV_MOD).map(([k,x])=>ch(f.modele===k,'ivtModele',`data-m="${k}"`,x.label)).join('')}</div>
+      <div class="inv-g2">${inp('nomJ','Nom du joueur')}${inp('nom','Nom du personnage')}</div>
+      ${inp('concept','En une phrase (ex. vieux soldat bougon)','100%','Concept')}
+      <div class="inv-g4"><label>PV${inp('pv','PV')}</label><label>CA${inp('ca','CA')}</label><label>Vitesse${inp('vit','9 m')}</label><label>PO${inp('po','0')}</label></div>
+      <div class="inv-lab">Modificateurs</div><div class="inv-g6">${INV_CAR.map(c=>`<label>${c}${inp('mods.'+c,'+0','100%',c)}</label>`).join('')}</div>
+      <div class="inv-lab">Jets de sauvegarde maîtrisés</div><div class="inv-chips">${INV_CAR.map(c=>ch(f.js.includes(c),'ivtJs',`data-c="${c}"`,c)).join('')}</div>
+      <div class="inv-lab">Compétences maîtrisées</div><div class="inv-chips petit">${INV_SKI.map(([,n])=>ch(f.comp.includes(n),'ivtComp',`data-c="${esc(n)}"`,esc(n))).join('')}</div>
+      <div class="inv-lab">Attaques</div>${f.armes.map((a,i)=>`<div class="inv-att">${inp(`armes.${i}.nom`,'Nom')}${inp(`armes.${i}.att`,'+5','4.5em','Bonus')}${inp(`armes.${i}.deg`,'1d8+3 tranchant','','Dégâts')}${inp(`armes.${i}.note`,'Note','','Note')}<button class="x" data-a="ivtSuppr" data-l="armes" data-i="${i}" aria-label="Retirer">✕</button></div>`).join('')}
+      <button class="lien-s" data-a="ivtAjout" data-l="armes">+ Ajouter une attaque</button>
+      <div class="inv-lab">Capacités</div>${f.capa.map((c,i)=>`<div class="inv-cap"><div class="inv-att">${inp(`capa.${i}.nom`,'Nom')}<input data-if="capa.${i}.max" value="${esc(c.max||'')}" placeholder="cases" aria-label="Nombre de cases" style="width:4.5em">
+        ${num(c.max)?ch(true,'ivtRecup',`data-i="${i}"`,c.recup==='court'?'repos court':'repos long'):''}<button class="x" data-a="ivtSuppr" data-l="capa" data-i="${i}" aria-label="Retirer">✕</button></div>${inp(`capa.${i}.texte`,'Ce que ça fait, en une phrase','100%','Texte')}</div>`).join('')}
+      <button class="lien-s" data-a="ivtAjout" data-l="capa">+ Ajouter une capacité</button>
+      ${f.sorts?`<div class="inv-lab">Sorts (Sagesse) · emplacements</div><div class="inv-g4"><label>Niveau 1${inp('sorts.slots.0','4')}</label><label>Niveau 2${inp('sorts.slots.1','2')}</label></div>
+        <div class="inv-chips petit">${f.sorts.l.map(x=>`<span class="inv-sort">${x[0]?'niv '+x[0]:'tour'} · ${esc(x[1])}</span>`).join('')}</div>`:''}
+      <div class="inv-lab">Équipement</div>${inp('equip','Équipement, séparé par des virgules','100%','Équipement')}
+    </div>
+    <div class="inv-pied"><button data-a="ivtFerme">Annuler</button><button class="on" data-a="ivtOk">${f.id?'Enregistrer':'Créer le personnage'}</button></div></div></div>`}
+async function invClic2(a,b){const f=ui.invF;
+  switch(a){
+    case 'ivtNouveau':ui.invF=invForm('combattant');render();return true;
+    case 'ivtModifier':{const j=etat.joueurs.find(x=>x.id===b.dataset.id);if(!j||!j.fiche)return true;ui.invF={...JSON.parse(JSON.stringify(j.fiche.form||invForm('combattant'))),id:j.id,nomJ:j.nom};render();return true}
+    case 'ivtFerme':ui.invF=null;render();return true;
+    case 'ivtModele':ui.invF=invForm(b.dataset.m,f);render();return true;
+    case 'ivtJs':{const c=b.dataset.c;f.js=f.js.includes(c)?f.js.filter(x=>x!==c):[...f.js,c];render();return true}
+    case 'ivtComp':{const c=b.dataset.c;f.comp=f.comp.includes(c)?f.comp.filter(x=>x!==c):[...f.comp,c];render();return true}
+    case 'ivtAjout':f[b.dataset.l].push(b.dataset.l==='armes'?{nom:'',att:'',deg:'',note:''}:{nom:'',texte:'',max:'',recup:'long'});render();return true;
+    case 'ivtSuppr':f[b.dataset.l].splice(num(b.dataset.i),1);render();return true;
+    case 'ivtRecup':{const c=f.capa[num(b.dataset.i)];c.recup=c.recup==='court'?'long':'court';render();return true}
+    case 'ivtOk':{if(!f.nom.trim()){flash={err:1,t:'Donne un nom au personnage.'};renderDock();return true}
+      if(!f.id&&!f.nomJ.trim())f.nomJ=f.nom;const id=f.id||null,form=JSON.parse(JSON.stringify(f));delete form.id;
+      const r=await action('mj_invite_sauver',{p_joueur:id,p_nom:f.nomJ.trim(),p_data:invFiche(form)},r=>id?'Fiche de '+f.nom+' enregistrée : elle arrive sur son téléphone.':f.nom+' créé. Code : '+jolieCle(r.cle));
+      if(r){ui.invF=null;if(!id){nouveauCode=r.id;ui.jOuv=r.id}render()}return true}
+  }
+  return false}
+document.addEventListener('input',ev=>{const k=ev.target.dataset&&ev.target.dataset.if;if(!k||!ui.invF)return;const ps=k.split('.');let o=ui.invF;
+  for(let i=0;i<ps.length-1;i++)o=o[ps[i]];const last=ps[ps.length-1],v=ev.target.value;
+  o[last]=/^(pv|ca|po|max)$/.test(last)||/^mods\./.test(k)||/^sorts\.slots/.test(k)?(v.trim()===''?'':num(v)):v;
+  if(/^capa\.\d+\.max$/.test(k)&&(!!num(v))!==(ev.target.dataset.avant==='1')){ev.target.dataset.avant=num(v)?'1':'0'}});
+document.addEventListener('change',ev=>{const k=ev.target.dataset&&ev.target.dataset.if;if(k&&/^capa\.\d+\.max$/.test(k)&&ui.invF)render()});
 /* ---------- Sac et bourse d'un joueur (vus depuis sa fiche synchronisée) ----------
    Objet venu du catalogue : on le modifie dans le catalogue (suit en direct chez tous ceux qui l'ont).
    Objet du joueur : correction envoyée à son app (nom, quantité, description ; 0 = retiré). Pièces : ajout / retrait en po. */
 function jDetails(e){const id=esc(e.id),o=ui.invOuv===e.id,n=(e.inv||[]).length;
   return `<div class="jd"><div class="jd-l"><span class="muted">${e.classe?`${esc(e.classe)} niv ${esc(e.niveau||'?')} · vu ${esc(quand(e.vu_le))}`:'Pas encore de personnage relié.'}</span>
       <button class="jd-pres${e.absent?'':' on'}" data-a="presence" data-id="${id}" aria-pressed="${!e.absent}" title="${e.absent?'Le remettre à la table':'Le marquer absent'}">${e.absent?'Absent':'À la table'}</button></div>
+    ${e.invite?`<div class="jd-l"><span class="muted">Invité · fiche simple</span><button class="lien-s" data-a="ivtModifier" data-id="${id}">modifier la fiche</button></div>`:''}
     ${e.cle?`<div class="jd-l"><span><span class="muted">Code</span> <b class="jd-code">${esc(jolieCle(e.cle))}</b></span><button class="lien-s" data-a="copierCode" data-c="${esc(jolieCle(e.cle))}">copier</button></div>`:''}
     ${e.classe?`<button class="jd-sac" data-a="invOuvrir" data-id="${id}" aria-expanded="${o}"><span>Sac et bourse</span><span class="muted">${n} objet${n>1?'s':''} · ${esc(orJ(e)??'0')} po ${o?'▾':'▸'}</span></button>${o?invJ(e):''}`:''}</div>`}
 function invJ(e){const inv=e.inv||[],id=esc(e.id),poOuv=ui.jPo===e.id;
@@ -1345,7 +1449,8 @@ function ongJoueurs(){
       ${j.classe?`<div class="l2 jd-stats">${j.pv!=null?`<span>PV ${esc(j.pv)}/${esc(pvMaxJ(j))}</span>`:''}${caPP(j)}${num(j.harmonises)?`<span class="harmo-mj">✦ ${esc(j.harmonises)}/3</span>`:''}</div>`:''}
       ${jDetails(j)}
       ${nouveauCode===j.id?'<p class="muted">Envoie ce code au joueur : il l’entre dans son app : écran d’accueil, « Retrouver un personnage » (ou onglet Fiche, « Sauvegarde en ligne », pour relier une fiche déjà importée).</p>':''}</div>`;
-  return `<section><h2>Ajouter un joueur</h2><div class="row code-row"><input id="jnom" placeholder="Nom (joueur ou personnage)"><button data-a="ajoutJ">Ajouter</button></div></section>
+  return `<section><h2>Ajouter un joueur</h2><div class="row code-row"><input id="jnom" placeholder="Nom (joueur ou personnage)"><button data-a="ajoutJ">Ajouter</button></div>
+    <button class="lien-s" data-a="ivtNouveau">+ Personnage invité (joueur d’un soir)</button></section>
     <section><h2>Joueurs</h2>${js.length?js.map(ligne).join(''):'<p class="muted">Aucun joueur. Ajoute-les ci-dessus.</p>'}</section>`;
 }
 function formObjet(o,id){
@@ -1689,6 +1794,7 @@ document.addEventListener('click',async ev=>{
     case 'exporter':{try{const x=await rpc('mj_export',{p_code:code});telecharger(JSON.stringify(x,null,1),'export-'+(etat.campagne.nom||'campagne').replace(/[^\p{L}\p{N}]+/gu,'-')+'-'+new Date().toISOString().slice(0,10)+'.json');flash={t:'Export téléchargé.'}}catch(e){flash={err:1,t:erreur(e)}}render();return}
     case 'majApp':{b.textContent='Mise à jour…';b.disabled=true;try{localStorage.removeItem('dnd55.ref')}catch(e){}(self.caches?caches.keys().then(k=>Promise.all(k.map(n=>caches.delete(n)))):Promise.resolve()).catch(()=>{}).then(()=>Promise.all(['./','manifest.webmanifest'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})))).finally(()=>location.reload());return}
     case 'sortir':ui.confSortir=true;render();return;
+    case 'ivtNouveau':case 'ivtModifier':case 'ivtFerme':case 'ivtModele':case 'ivtJs':case 'ivtComp':case 'ivtAjout':case 'ivtSuppr':case 'ivtRecup':case 'ivtOk':await invClic2(a,b);return;
     case 'invOuvrir':case 'invEd':case 'invCat':case 'jPo':case 'jPoOk':case 'invOk':case 'invRetirer':await invClic(a,b);return;
     case 'jOuvrir':ui.jOuv=ui.jOuv===b.dataset.id?null:b.dataset.id;render();return;
     case 'presence':{const e=etat.joueurs.find(x=>x.id===b.dataset.id);if(!e)return;e.absent=!e.absent;render();
