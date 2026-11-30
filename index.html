@@ -1823,7 +1823,7 @@ async function joindre(input){
     const r=await fetch(SUPA+'/functions/v1/televerser',{method:'POST',headers:{apikey:CLE_PUB,'Content-Type':f.type||'application/octet-stream','x-mj-code':encodeURIComponent(code),'x-nom':encodeURIComponent(f.name)},body:f});
     const t=await r.json().catch(()=>({}));if(!r.ok)throw new Error(t.message||'erreur');
     if(id==='nouveau'){ui.brouillon=Object.assign(ui.brouillon||{},{lien:t.url})}
-    else{const o=etat.objets.find(x=>x.id===id);if(o){o.lien=t.url;await rpc('mj_objet_sauver',{p_code:code,p_objet:{id,lien:t.url}})}}
+    else{const o=etat.objets.find(x=>x.id===id);if(o){o.lien=t.url;await rpc('mj_objet_sauver',{p_code:code,p_objet:{id,nom:o.nom,lien:t.url}})}}
     flash={t:'Fichier joint ('+ko(t.taille)+(f!==f0?', réduit depuis '+ko(f0.size):'')+').'};
   }catch(e){const m=String(e.message||e);flash={err:1,t:m==='trop_lourd'?'Fichier trop lourd (15 Mo maximum).':m==='type_refuse'?'Seuls les images et les PDF sont acceptés.':m==='code_mj_invalide'?'Code MJ refusé.':'Envoi du fichier impossible ('+m+').'}}
   ui.envoiFichier=null;render();
