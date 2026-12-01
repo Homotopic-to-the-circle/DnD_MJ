@@ -382,6 +382,9 @@ html,body,*{scrollbar-width:none}
 .pnj-f{padding:4px 0 6px 30px;font-size:var(--t-sm,.92rem)}
 .pnj-f p{margin:3px 0}
 .pnj-f .note-mj{font-style:italic;color:var(--accent);font-size:var(--t-sm,.92rem)}
+.aff{margin:6px 0 2px}.aff-j{display:inline-flex;align-items:center;gap:5px;margin-right:14px;white-space:nowrap}
+.aff-pips{display:inline-flex;gap:3px;align-items:center}.aff-pips i{display:inline-block;width:9px;height:9px;border-radius:50%}.aff-p{background:var(--ok)}.aff-m{background:var(--danger)}
+.aff-ed{display:flex;flex-direction:column;gap:4px;margin:4px 0}.aff-l{display:flex;justify-content:space-between;align-items:center;gap:8px}.aff-l .row{gap:6px;align-items:center}
 .pnj-pub{margin:8px 0 2px;padding:6px 10px;border-left:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 5%,transparent)}.pnj-pub.cache{opacity:.6}
 .pnj-pub.ferme{background:none;padding:0 10px;border-left-color:var(--line)}button.pnj-pub-t{display:block;height:auto;min-height:0;padding:2px 0;border:none;background:transparent;cursor:pointer;font-family:inherit;text-align:left}
 .pnj-pub-t{font-size:var(--t-xs,.8rem);text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:2px}
@@ -791,7 +794,7 @@ function pnjSauver(){
       (srv.regions||[]).forEach(r=>{if(!rids.has(r.id)&&!pnjSuppr.has(r.id)){pnj.regions.push(r);plus=true}else if(r.joueurs){const y=pnj.regions.find(z=>z.id===r.id);if(y&&y.joueurs==null)y.joueurs=r.joueurs}});
       (srv.noms||[]).forEach(x=>{if(!pnj.noms.some(y=>y.id===x.id)&&!pnjSuppr.has(x.id)){pnj.noms.push(x);plus=true}});
       (srv.liste||[]).forEach(x=>{if(!ids.has(x.id)&&!pnjSuppr.has(x.id)&&!pnjSuppr.has(x.region)){pnj.liste.push(x);plus=true}
-        else if(x.pub){const y=pnj.liste.find(z=>z.id===x.id);if(y&&!y.pub){y.pub=x.pub;plus=true}}});
+        else{const y=pnj.liste.find(z=>z.id===x.id);if(y&&x.pub&&!y.pub){y.pub=x.pub;plus=true}if(y&&x.aff&&!y.aff){y.aff=x.aff;plus=true}}});
       if(plus&&!saisieEnCours())render()}
     return rpc('mj_pnj_sauver',{p_code:code,p_doc:JSON.parse(JSON.stringify(pnj))});
   }).catch(e=>{flash={err:1,t:'PNJ non enregistrés : '+erreur(e)};renderDock()})}
@@ -819,11 +822,11 @@ function pnjCorps(){
           <input class="full" data-pk="titre" data-id="${esc(p.id)}" value="${esc(p.titre||'')}" placeholder="Rôle (ex. le tavernier)" aria-label="Rôle">
           <select class="full" data-pk="region" data-id="${esc(p.id)}" aria-label="Région">${pnj.regions.map(r=>`<option value="${esc(r.id)}"${r.id===p.region?' selected':''}>${esc(r.nom)}</option>`).join('')}</select>
           <textarea class="full" data-pk="fiche" data-id="${esc(p.id)}" placeholder="Une ligne par point, ex.&#10;Veut : …&#10;Physique : …&#10;Note MJ : …" aria-label="Fiche">${esc(p.fiche||PNJ_MODELE)}</textarea>
-          ${pubEd(p)}
+          ${affEd(p)}${pubEd(p)}
           <div class="full row" style="justify-content:end">${ui.confRetirer==='pnj:'+p.id
             ?`<span class="row"><button class="dgr btn-s" data-a="pnjSupprOui" data-id="${esc(p.id)}">Supprimer ${esc(p.nom)} ?</button><button class="btn-s" data-a="confNon">Annuler</button></span>`
             :`<button class="btn-s" data-a="pnjSuppr" data-id="${esc(p.id)}">Supprimer</button>`}</div></div>`
-        :`<div class="pnj-f">${ficheHtml(p.fiche)||'<p class="muted">Pas de fiche. Ajoute-la avec le crayon.</p>'}${pubHtml(p)}</div>
+        :`<div class="pnj-f">${ficheHtml(p.fiche)||'<p class="muted">Pas de fiche. Ajoute-la avec le crayon.</p>'}${affHtml(p)}${pubHtml(p)}</div>
 `}</div>`};
   const bloc=r=>{
     const tous=pnj.liste.filter(p=>p.region===r.id),l=tous.filter(ok).sort((a,b)=>(b.principal?1:0)-(a.principal?1:0));
@@ -873,6 +876,9 @@ function pnjClic(a,b){
     case 'pnjReg':ui.pnjFerme[b.dataset.r]=!ui.pnjFerme[b.dataset.r];pnjMem();render();break;
     case 'pnjOuvrir':if(p){ui.pnjOuv[p.id]=!ui.pnjOuv[p.id];pnjMem();render()}break;
     case 'pnjVu':if(p){p.vu=!p.vu;if(p.vu)pubInit(p);pnjSauver();render()}break;
+    case 'pnjAff':if(p){p.aff=p.aff||{};const j=b.dataset.j,k=b.dataset.k,x=p.aff[j]||(p.aff[j]={p:0,m:0});x.h=x.h||[];
+      if(k==='p'||k==='m'){x[k]++;x.h.push(k)}else if(k==='annuler'){const d=x.h.pop();if(d)x[d]=Math.max(0,x[d]-1);else delete p.aff[j]}
+      pnjSauver();render()}break;
     case 'pnjPubOuv':ui.pubOuv=ui.pubOuv||{};ui.pubOuv[b.dataset.id]=!ui.pubOuv[b.dataset.id];render();break;
     case 'pnjCtx':if(p&&p.pub){const L=String(p.pub.contexte||'').split('\n'),n=+b.dataset.n;if(L[n]!=null){L[n]=/^\s*\[[xX]\]/.test(L[n])?L[n].replace(/^\s*\[[xX]\]\s*/,''):'[x] '+L[n].replace(/^\s*\[ ?\]\s*/,'');p.pub.contexte=L.join('\n');pnjSauver();render()}}break;
     case 'pnjPrinc':if(p){p.principal=!p.principal;pnjSauver();render()}break;
@@ -919,6 +925,18 @@ document.addEventListener('change',ev=>{const d=ev.target.dataset||{};
   const v=d.pk==='fiche'?ev.target.value.replace(/\s+$/,''):ev.target.value.trim();if(d.pk==='nom'&&!v)return;
   p[d.pk]=v;pnjSauver();if(d.pk==='region')render();
 });
+/* ---------- Affinité PNJ / joueur ----------
+   p.aff = {joueurId: {p: n, m: n}} : n points gagnés (●, vert) et n perdus (●, rouge), gardés séparément,
+   pour qu'un +1 −1 (relation mouvementée) ne ressemble pas à 0 (rien ne s'est passé). Rien d'affiché tant qu'il n'y a pas de point. */
+const affNom=id=>{const j=etat.joueurs.find(x=>x.id===id);return j?(j.perso||j.nom):'(joueur parti)'};
+const affPips=a=>`<span class="aff-pips" title="${a.p?'+'+a.p:''}${a.p&&a.m?' ':''}${a.m?'−'+a.m:''}">${'<i class="aff-p"></i>'.repeat(a.p||0)}${'<i class="aff-m"></i>'.repeat(a.m||0)}</span>`;
+function affHtml(p){const l=Object.entries(p.aff||{}).filter(([,a])=>a.p||a.m);if(!l.length)return '';
+  return `<p class="aff"><b>Affinité :</b> ${l.map(([id,a])=>`<span class="aff-j">${esc(affNom(id))} ${affPips(a)}</span>`).join('')}</p>`}
+function affEd(p){const a=p.aff||{},ids=Object.keys(a),libres=etat.joueurs.filter(j=>!ids.includes(j.id));
+  return `<div class="full aff-ed"><div class="pnj-pub-t">Affinité avec les joueurs</div>
+    ${ids.map(id=>`<div class="aff-l"><span>${esc(affNom(id))}</span><span class="row"><button class="btn-s" data-a="pnjAff" data-id="${esc(p.id)}" data-j="${esc(id)}" data-k="m" aria-label="Moins 1">−1</button>${affPips(a[id])||''}<button class="btn-s" data-a="pnjAff" data-id="${esc(p.id)}" data-j="${esc(id)}" data-k="p" aria-label="Plus 1">+1</button>
+      <button class="x" data-a="pnjAff" data-id="${esc(p.id)}" data-j="${esc(id)}" data-k="annuler" title="Annuler le dernier point" aria-label="Annuler le dernier point">↶</button></span></div>`).join('')}
+    ${libres.length?`<div class="inv-chips">${libres.map(j=>`<button class="lien-s" data-a="pnjAff" data-id="${esc(p.id)}" data-j="${esc(j.id)}" data-k="ajout">+ ${esc(j.perso||j.nom)}</button>`).join('')}</div>`:''}</div>`}
 /* ---------- Ce que savent les joueurs (bloc public d'un PNJ) ----------
    p.pub = {nom, role, physique, vetement, lieu, contexte, depuis} ; envoyé aux joueurs (j_pnj) seulement si le PNJ est coché « rencontré ».
    Contexte : une ligne par info ; « [x] » devant = réglé (barré chez les joueurs). Le reste de la fiche ne quitte jamais l'app MJ. */
